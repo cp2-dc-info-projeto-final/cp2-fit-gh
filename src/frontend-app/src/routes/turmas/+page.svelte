@@ -23,7 +23,7 @@
       user=await getCurrentUser(); if(!user){goto('/login');return;}
       const r=await api.get(user.role==='user'?'/turma/publicas':'/turma/minhas'); const b=r.data as ApiResponse<Turma[]>;
       turmas=b.success?b.data??[]:[];
-      if(user.role!=='user'){
+      if(user.role==='admin'){
         const [ar,ur,pr]=await Promise.all([api.get('/turma/atividades'),api.get('/turma/usuarios'),api.get('/turma/professores')]);
         const ab=ar.data as ApiResponse<Atividade[]>; const ub=ur.data as ApiResponse<Pessoa[]>; const pb=pr.data as ApiResponse<Pessoa[]>;
         atividades=ab.success?ab.data??[]:[]; alunos=ub.success?ub.data??[]:[]; professores=pb.success?pb.data??[]:[];
@@ -58,8 +58,8 @@
 
 <div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
   <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div><h1 class="text-3xl font-bold text-gray-900">Turmas</h1><p class="mt-1 text-gray-600">{user?.role==='user'?'Encontre uma atividade e faça sua inscrição.':'Gerencie as turmas, atividades, professores e alunos.'}</p></div>
-    {#if user && (user.role==='admin'||user.role==='professor')}<button class="rounded-lg bg-primary-600 px-4 py-2 font-semibold text-white" on:click={create}>Nova turma</button>{/if}
+    <div><h1 class="text-3xl font-bold text-gray-900">Turmas</h1><p class="mt-1 text-gray-600">{user?.role==='user'?'Encontre uma atividade e faça sua inscrição.':user?.role==='professor'?'Consulte suas turmas e veja os alunos inscritos.':'Gerencie as turmas, atividades, professores e alunos.'}</p></div>
+    {#if user?.role==='admin'}<button class="rounded-lg bg-primary-600 px-4 py-2 font-semibold text-white" on:click={create}>Nova turma</button>{/if}
   </div>
   {#if error}<div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>{/if}
   {#if success}<div class="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-green-700">{success}</div>{/if}

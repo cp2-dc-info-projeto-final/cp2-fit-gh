@@ -168,7 +168,7 @@ router.get('/:id', verifyToken, async (req, res) => {
   }
 });
 
-router.post('/', verifyToken, manager, async (req, res) => {
+router.post('/', verifyToken, adminOnly, async (req, res) => {
   const client = await pool.connect();
 
   try {
@@ -606,7 +606,7 @@ router.post('/:id/alunos/:usuarioId', verifyToken, async (req, res) => {
   }
 });
 
-router.delete('/:id/alunos/:usuarioId', verifyToken, manager, async (req, res) => {
+router.delete('/:id/alunos/:usuarioId', verifyToken, adminOnly, async (req, res) => {
   try {
     const turma = await pool.query(
       'SELECT professor_id FROM turma WHERE id = $1',
