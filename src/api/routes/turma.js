@@ -61,7 +61,7 @@ router.get('/publicas', verifyToken, async (req, res) => {
     return sendSuccess(res, 200, null, result.rows);
   } catch (error) {
     console.error(error);
-    return sendError(res, 500, 'Erro ao listar turmas.');
+    return sendError(res, 500, 'Não foi possível carregar as turmas. Tente novamente.');
   }
 });
 
@@ -85,7 +85,7 @@ router.get('/minhas', verifyToken, manager, async (req, res) => {
     return sendSuccess(res, 200, null, result.rows);
   } catch (error) {
     console.error(error);
-    return sendError(res, 500, 'Erro ao listar turmas.');
+    return sendError(res, 500, 'Não foi possível carregar as turmas. Tente novamente.');
   }
 });
 
@@ -99,7 +99,7 @@ router.get('/usuarios', verifyToken, manager, async (req, res) => {
     );
     return sendSuccess(res, 200, null, result.rows);
   } catch (error) {
-    return sendError(res, 500, 'Erro ao listar alunos.');
+    return sendError(res, 500, 'Não foi possível carregar os alunos. Tente novamente.');
   }
 });
 
@@ -113,7 +113,7 @@ router.get('/professores', verifyToken, manager, async (req, res) => {
     );
     return sendSuccess(res, 200, null, result.rows);
   } catch (error) {
-    return sendError(res, 500, 'Erro ao listar professores.');
+    return sendError(res, 500, 'Não foi possível carregar os professores. Tente novamente.');
   }
 });
 
@@ -137,7 +137,7 @@ router.get('/atividades', verifyToken, manager, async (req, res) => {
 
     return sendSuccess(res, 200, null, result.rows);
   } catch (error) {
-    return sendError(res, 500, 'Erro ao listar atividades.');
+    return sendError(res, 500, 'Não foi possível carregar as atividades. Tente novamente.');
   }
 });
 
@@ -159,12 +159,12 @@ router.get('/:id', verifyToken, async (req, res) => {
       req.user.role === 'professor' &&
       Number(result.rows[0].professorId) !== Number(req.user.id)
     ) {
-      return sendError(res, 403, 'Você não comanda esta turma.');
+      return sendError(res, 403, 'Você não tem permissão para gerenciar esta turma.');
     }
 
     return sendSuccess(res, 200, null, result.rows[0]);
   } catch (error) {
-    return sendError(res, 500, 'Erro ao consultar turma.');
+    return sendError(res, 500, 'Não foi possível consultar a turma. Tente novamente.');
   }
 });
 
@@ -229,6 +229,29 @@ router.post('/', verifyToken, adminOnly, async (req, res) => {
 
     await client.query('BEGIN');
 
+    // No mesmo dia, deve existir pelo menos 1 hora livre entre o fim
+    // de uma turma e o início da próxima.
+    const conflitoHorario = await client.query(
+      `SELECT id
+       FROM turma
+       WHERE dia_semana = $1
+         AND ('2000-01-01'::date + horario_inicio) <
+             ('2000-01-01'::date + $3::time + INTERVAL '1 hour')
+         AND ('2000-01-01'::date + horario_fim) >
+             ('2000-01-01'::date + $2::time - INTERVAL '1 hour')
+       LIMIT 1`,
+      [diaSemana, horarioInicio, horarioFim]
+    );
+
+    if (conflitoHorario.rows.length) {
+      await client.query('ROLLBACK');
+      return sendError(
+        res,
+        409,
+        'Já existe uma atividade neste dia e horário. Deve haver pelo menos 1 hora de diferença entre o término de uma atividade e o início da próxima.'
+      );
+    }
+
     const turma = await client.query(
       `INSERT INTO turma
         (nome, atividade_id, professor_id, dia_semana, horario_inicio, horario_fim, vagas, ativa)
@@ -261,7 +284,7 @@ router.post('/', verifyToken, adminOnly, async (req, res) => {
     }
 
     console.error(error);
-    return sendError(res, 400, error.message || 'Erro ao criar turma.');
+    return sendError(res, 400, 'Não foi possível criar a turma. Verifique os dados informados e tente novamente.');
   } finally {
     client.release();
   }
@@ -286,7 +309,7 @@ router.put('/:id', verifyToken, adminOnly, async (req, res) => {
       req.user.role === 'professor' &&
       Number(current.rows[0].professor_id) !== Number(req.user.id)
     ) {
-      return sendError(res, 403, 'Você não comanda esta turma.');
+      return sendError(res, 403, 'Você não tem permissão para gerenciar esta turma.');
     }
 
     const {
@@ -342,6 +365,28 @@ router.put('/:id', verifyToken, adminOnly, async (req, res) => {
 
     await client.query('BEGIN');
 
+    const conflitoHorario = await client.query(
+      `SELECT id
+       FROM turma
+       WHERE dia_semana = $1
+         AND id <> $4
+         AND ('2000-01-01'::date + horario_inicio) <
+             ('2000-01-01'::date + $3::time + INTERVAL '1 hour')
+         AND ('2000-01-01'::date + horario_fim) >
+             ('2000-01-01'::date + $2::time - INTERVAL '1 hour')
+       LIMIT 1`,
+      [diaSemana, horarioInicio, horarioFim, req.params.id]
+    );
+
+    if (conflitoHorario.rows.length) {
+      await client.query('ROLLBACK');
+      return sendError(
+        res,
+        409,
+        'Já existe uma atividade neste dia e horário. Deve haver pelo menos 1 hora de diferença entre o término de uma atividade e o início da próxima.'
+      );
+    }
+
     const enrolled = await client.query(
       `SELECT COUNT(*)::int AS quantidade
        FROM turma_usuario
@@ -395,7 +440,7 @@ router.put('/:id', verifyToken, adminOnly, async (req, res) => {
     }
 
     console.error(error);
-    return sendError(res, 400, error.message || 'Erro ao atualizar turma.');
+    return sendError(res, 400, 'Não foi possível atualizar a turma. Verifique os dados informados e tente novamente.');
   } finally {
     client.release();
   }
@@ -416,13 +461,13 @@ router.delete('/:id', verifyToken, adminOnly, async (req, res) => {
       req.user.role === 'professor' &&
       Number(current.rows[0].professor_id) !== Number(req.user.id)
     ) {
-      return sendError(res, 403, 'Você não comanda esta turma.');
+      return sendError(res, 403, 'Você não tem permissão para gerenciar esta turma.');
     }
 
     await pool.query('DELETE FROM turma WHERE id = $1', [req.params.id]);
     return sendSuccess(res, 200, 'Turma removida.');
   } catch (error) {
-    return sendError(res, 500, 'Erro ao remover turma.');
+    return sendError(res, 500, 'Não foi possível remover a turma. Tente novamente.');
   }
 });
 
@@ -441,7 +486,7 @@ router.get('/:id/alunos', verifyToken, manager, async (req, res) => {
       req.user.role === 'professor' &&
       Number(owner.rows[0].professor_id) !== Number(req.user.id)
     ) {
-      return sendError(res, 403, 'Você não comanda esta turma.');
+      return sendError(res, 403, 'Você não tem permissão para gerenciar esta turma.');
     }
 
     const result = await pool.query(
@@ -455,7 +500,7 @@ router.get('/:id/alunos', verifyToken, manager, async (req, res) => {
 
     return sendSuccess(res, 200, null, result.rows);
   } catch (error) {
-    return sendError(res, 500, 'Erro ao listar alunos.');
+    return sendError(res, 500, 'Não foi possível carregar os alunos. Tente novamente.');
   }
 });
 
@@ -528,7 +573,7 @@ router.post('/:id/inscricao', verifyToken, async (req, res) => {
     }
 
     console.error(error);
-    return sendError(res, 500, 'Erro ao realizar inscrição.');
+    return sendError(res, 500, 'Não foi possível realizar a inscrição. Tente novamente.');
   } finally {
     client.release();
   }
@@ -553,7 +598,7 @@ router.delete('/:id/inscricao', verifyToken, async (req, res) => {
 
     return sendSuccess(res, 200, 'Inscrição cancelada.');
   } catch (error) {
-    return sendError(res, 500, 'Erro ao cancelar inscrição.');
+    return sendError(res, 500, 'Não foi possível cancelar a inscrição. Tente novamente.');
   }
 });
 
@@ -602,7 +647,7 @@ router.post('/:id/alunos/:usuarioId', verifyToken, async (req, res) => {
       return sendError(res, 409, 'Aluno já está inscrito nesta turma.');
     }
 
-    return sendError(res, 500, 'Erro ao adicionar aluno.');
+    return sendError(res, 500, 'Não foi possível adicionar o aluno. Tente novamente.');
   }
 });
 
@@ -621,7 +666,7 @@ router.delete('/:id/alunos/:usuarioId', verifyToken, adminOnly, async (req, res)
       req.user.role === 'professor' &&
       Number(turma.rows[0].professor_id) !== Number(req.user.id)
     ) {
-      return sendError(res, 403, 'Você não comanda esta turma.');
+      return sendError(res, 403, 'Você não tem permissão para gerenciar esta turma.');
     }
 
     await pool.query(
@@ -632,7 +677,7 @@ router.delete('/:id/alunos/:usuarioId', verifyToken, adminOnly, async (req, res)
 
     return sendSuccess(res, 200, 'Aluno removido da turma.');
   } catch (error) {
-    return sendError(res, 500, 'Erro ao remover aluno.');
+    return sendError(res, 500, 'Não foi possível remover o aluno. Tente novamente.');
   }
 });
 
@@ -665,7 +710,7 @@ router.put('/:id/professor/:professorId', verifyToken, async (req, res) => {
 
     return sendSuccess(res, 200, 'Professor da turma atualizado.', result.rows[0]);
   } catch (error) {
-    return sendError(res, 500, 'Erro ao alterar professor da turma.');
+    return sendError(res, 500, 'Não foi possível alterar o professor da turma. Tente novamente.');
   }
 });
 

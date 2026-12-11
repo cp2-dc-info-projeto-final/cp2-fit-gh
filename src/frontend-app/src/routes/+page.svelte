@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Heading, P, Button } from 'flowbite-svelte';
 	import { goto } from '$app/navigation';
-	import Menu from '../components/Menu.svelte';
 	import { onMount } from 'svelte';
   	import { getCurrentUser } from '$lib/auth';
   
@@ -26,21 +25,18 @@
 	}
   </script>
   
-  <Menu />
-  
-  <div class="text-center p-8 pt-32">
+  <div class="mx-auto max-w-4xl rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200 sm:p-12">
 	<Heading
 	  tag="h2"
 	  class="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-6"
 	>
-	  Bem Vindo A CP2FIT
+	  Bem-vindo ao CP2FIT
 	</Heading>
   
 	<P class="text-lg leading-relaxed text-gray-700 dark:text-gray-300 mb-6 text-justify">
-	  Cp2 fit é a rede acadêmica para os alunos do cp2 que querem praticar
-	  atividades físicas na área escolar.
+	  O CP2FIT conecta alunos a atividades físicas oferecidas no ambiente escolar. Consulte as turmas disponíveis e faça sua inscrição de forma simples.
 	  <br /><br />
-	  Para se cadastrar clique no botão abaixo.
+	  Acesse sua conta ou faça seu cadastro para conhecer as atividades disponíveis.
 	</P>
   
 

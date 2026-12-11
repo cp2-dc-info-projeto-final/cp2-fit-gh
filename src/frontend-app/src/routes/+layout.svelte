@@ -1,12 +1,13 @@
 <script lang="ts">
-	import '../app.css';
-	import Menu from '../components/Menu.svelte';
-	let { children } = $props();
+  import '../app.css';
+  import Menu from '../components/Menu.svelte';
+
+  let { children } = $props();
 </script>
 
-<main class="flex flex-col items-center justify-center min-h-screen w-full bg-white dark:bg-gray-900">
+<div class="min-h-screen w-full bg-slate-50 dark:bg-slate-900">
   <Menu />
-  <div class="w-full max-w-3xl px-4 md:px-8">
+  <main class="mx-auto w-full px-4 pb-10 pt-24 sm:px-6 lg:px-8">
     {@render children()}
-  </div>
-</main>
+  </main>
+</div>

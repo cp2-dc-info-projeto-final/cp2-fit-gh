@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor Admin as Administrador
+  participant Frontend
+  participant API
+  participant Banco
+  Admin->>Frontend: Abre área de gerenciamento
+  Frontend->>API: GET /turma/minhas ou /atividade
+  API->>API: Valida token e perfil
+  API->>Banco: Consulta registros
+  Banco-->>API: Lista de registros
+  API-->>Frontend: Dados em JSON
+  Frontend-->>Admin: Exibe listagem
+  Admin->>Frontend: Cria ou edita registro
+  Frontend->>API: POST ou PUT do recurso
+  API->>API: Valida campos e permissões
+  API->>Banco: INSERT ou UPDATE
+  Banco-->>API: Resultado
+  API-->>Frontend: Sucesso ou erro
+  Frontend-->>Admin: Exibe confirmação ou mensagem de erro

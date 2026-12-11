@@ -71,37 +71,25 @@
 
     // Validação de senha
     if ((user.senha && user.senha.length < 6)) {
-      fieldErrors = [{ field: 'senha', message: 'Senha deve ter pelo menos 6 caracteres.' }];
-      error = 'Senha deve ter pelo menos 6 caracteres.';
+      fieldErrors = [{ field: 'senha', message: 'A senha deve ter pelo menos 6 caracteres.' }];
+      error = 'A senha deve ter pelo menos 6 caracteres.';
       return;
     }
     
     if (id !== null && user.senha && user.senha.length < 6) {
-      fieldErrors = [{ field: 'senha', message: 'Senha deve ter pelo menos 6 caracteres.' }];
-      error = 'Senha deve ter pelo menos 6 caracteres.';
+      fieldErrors = [{ field: 'senha', message: 'A senha deve ter pelo menos 6 caracteres.' }];
+      error = 'A senha deve ter pelo menos 6 caracteres.';
       return;
     }
 
-    if (!user.dataNascimento) {
-  fieldErrors = [
-    { field: 'dataNascimento', message: 'Data de nascimento é obrigatória.' }
-  ];
-  error = 'Informe a data de nascimento.';
-  return;
-}
-
-const idade = calcularIdade(user.dataNascimento);
-
-if (idade < 18) {
-  fieldErrors = [
-    {
-      field: 'dataNascimento',
-      message: 'O usuário deve ter pelo menos 18 anos.'
+    if (user.dataNascimento) {
+      const idade = calcularIdade(user.dataNascimento);
+      if (idade < 18) {
+        fieldErrors = [{ field: 'dataNascimento', message: 'O usuário deve ter pelo menos 18 anos.' }];
+        error = 'O usuário deve ter pelo menos 18 anos.';
+        return;
+      }
     }
-  ];
-  error = 'O cadastro não pode ser realizado. O usuário deve ser maior de 18 anos.';
-  return;
-}
   
     loading = true;
     error = '';
@@ -160,7 +148,7 @@ if (idade < 18) {
     </div>
     <!-- Campo email -->
     <div>
-      <Label for="email">Email</Label>
+      <Label for="email">E-mail</Label>
       <Input id="email" type="email" bind:value={user.email} placeholder="Digite o e-mail" required class="mt-1" />
       {#if errorOf('email')}
         <div class="mt-1 text-sm text-red-500">{errorOf('email')}</div>
@@ -188,9 +176,9 @@ if (idade < 18) {
     id="dataNascimento"
     type="date"
     bind:value={user.dataNascimento}
-    required
     class="mt-1"
   />
+  <p class="mt-1 text-xs text-gray-500">Opcional na edição. Deixe em branco para manter a data atual.</p>
 
   {#if errorOf('dataNascimento')}
     <div class="mt-1 text-sm text-red-500">

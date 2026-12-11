@@ -1,0 +1,29 @@
+flowchart TD
+    V[Visitante] --> H[Início /]
+    H --> L[Entrar /login]
+    H --> C[Criar conta /cadastro]
+    C --> L
+    L -->|Credenciais válidas| S{Perfil autenticado}
+    L -->|Credenciais inválidas| LE[Mensagem de erro em pt-BR]
+    LE --> L
+    S -->|Aluno| A[Turmas /turmas]
+    S -->|Professor| P[Turmas /turmas]
+    S -->|Administrador| AD[Área administrativa]
+    S --> PF[Perfil /edição]
+    AD --> U[Usuários /users]
+    AD --> AT[Atividades /atividades]
+    AD --> T[Turmas /turmas]
+    A -->|Inscrever ou cancelar| A
+    P -->|Consultar alunos| P
+    U -->|Novo ou editar| UE[Formulário de usuário]
+    UE --> U
+    AT -->|Criar, editar ou excluir| AT
+    T -->|Criar, editar ou excluir| T
+    A --> OUT[Sair]
+    P --> OUT
+    AD --> OUT
+    PF --> OUT
+    OUT --> L
+    A -. sessão expirada .-> L
+    P -. sessão expirada .-> L
+    AD -. sessão expirada .-> L

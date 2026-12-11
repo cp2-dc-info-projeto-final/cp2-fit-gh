@@ -87,7 +87,7 @@ router.get('/', verifyToken, isAdmin, async function(req, res) {
     return sendError(
       res,
       500,
-      'Erro interno do servidor'
+      'Ocorreu um erro interno. Tente novamente mais tarde.'
     );
   }
 });
@@ -162,7 +162,7 @@ router.get('/prof', verifyToken, async function(req, res) {
     return sendError(
       res,
       500,
-      'Erro interno do servidor'
+      'Ocorreu um erro interno. Tente novamente mais tarde.'
     );
   }
 });
@@ -182,7 +182,7 @@ router.get('/me', verifyToken, async function(req, res) {
     return sendSuccess(res, 200, null, result.rows[0]);
   } catch (error) {
     console.error('Erro ao buscar usuário:', error);
-    return sendError(res, 500, 'Erro interno do servidor');
+    return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
   }
 });
 
@@ -203,7 +203,7 @@ router.get('/:id', verifyToken, isAdmin, async function(req, res) {
     return sendSuccess(res, 200, null, result.rows[0]);
   } catch (error) {
     console.error('Erro ao buscar usuário:', error);
-    return sendError(res, 500, 'Erro interno do servidor');
+    return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
   }
 });
 
@@ -215,26 +215,26 @@ router.post('/', verifyToken, isAdmin, async function(req, res) {
     // Validação básica
     if (!login || !email || !senha ) {
       const errors = [];
-      if (!login) errors.push({ field: 'login', message: 'Login é obrigatório', code: 'REQUIRED' });
-      if (!email) errors.push({ field: 'email', message: 'Email é obrigatório', code: 'REQUIRED' });
-      if (!senha) errors.push({ field: 'senha', message: 'Senha é obrigatória', code: 'REQUIRED' });
+      if (!login) errors.push({ field: 'login', message: 'O login é obrigatório', code: 'REQUIRED' });
+      if (!email) errors.push({ field: 'email', message: 'O e-mail é obrigatório', code: 'REQUIRED' });
+      if (!senha) errors.push({ field: 'senha', message: 'A senha é obrigatória', code: 'REQUIRED' });
 
-      return sendError(res, 400, 'Login, email, senha são obrigatórios', errors);
+      return sendError(res, 400, 'Login, e-mail e senha são obrigatórios', errors);
     }
     
     // Verificar se o login já existe
     const existingUser = await pool.query('SELECT id FROM usuario WHERE login = $1', [login]);
     if (existingUser.rows.length > 0) {
-      return sendError(res, 409, 'Login já está em uso', [
-        { field: 'login', message: 'Login já está em uso', code: 'CONFLICT' }
+      return sendError(res, 409, 'Este login já está em uso', [
+        { field: 'login', message: 'Este login já está em uso', code: 'CONFLICT' }
       ]);
     }
 
     // Verificar se o email já existe
     const existingEmail = await pool.query('SELECT id FROM usuario WHERE email = $1', [email]);
     if (existingEmail.rows.length > 0) {
-      return sendError(res, 409, 'Email já está em uso', [
-        { field: 'email', message: 'Email já está em uso', code: 'CONFLICT' }
+      return sendError(res, 409, 'Este e-mail já está em uso', [
+        { field: 'email', message: 'Este e-mail já está em uso', code: 'CONFLICT' }
       ]);
     }
 
@@ -253,7 +253,7 @@ router.post('/', verifyToken, isAdmin, async function(req, res) {
     if (error.code === '23514') {
       return sendError(res, 400, 'Dados inválidos. Verifique os campos e tente novamente.');
     }
-    return sendError(res, 500, 'Erro interno do servidor');
+    return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
   }
 });
 
@@ -264,26 +264,26 @@ router.post('/me', verifyToken, async function(req, res) {
     // Validação básica
     if (!login || !email || !senha ) {
       const errors = [];
-      if (!login) errors.push({ field: 'login', message: 'Login é obrigatório', code: 'REQUIRED' });
-      if (!email) errors.push({ field: 'email', message: 'Email é obrigatório', code: 'REQUIRED' });
-      if (!senha) errors.push({ field: 'senha', message: 'Senha é obrigatória', code: 'REQUIRED' });
+      if (!login) errors.push({ field: 'login', message: 'O login é obrigatório', code: 'REQUIRED' });
+      if (!email) errors.push({ field: 'email', message: 'O e-mail é obrigatório', code: 'REQUIRED' });
+      if (!senha) errors.push({ field: 'senha', message: 'A senha é obrigatória', code: 'REQUIRED' });
 
-      return sendError(res, 400, 'Login, email, senha são obrigatórios', errors);
+      return sendError(res, 400, 'Login, e-mail e senha são obrigatórios', errors);
     }
     
     // Verificar se o login já existe
     const existingUser = await pool.query('SELECT id FROM usuario WHERE login = $1', [login]);
     if (existingUser.rows.length > 0) {
-      return sendError(res, 409, 'Login já está em uso', [
-        { field: 'login', message: 'Login já está em uso', code: 'CONFLICT' }
+      return sendError(res, 409, 'Este login já está em uso', [
+        { field: 'login', message: 'Este login já está em uso', code: 'CONFLICT' }
       ]);
     }
 
     // Verificar se o email já existe
     const existingEmail = await pool.query('SELECT id FROM usuario WHERE email = $1', [email]);
     if (existingEmail.rows.length > 0) {
-      return sendError(res, 409, 'Email já está em uso', [
-        { field: 'email', message: 'Email já está em uso', code: 'CONFLICT' }
+      return sendError(res, 409, 'Este e-mail já está em uso', [
+        { field: 'email', message: 'Este e-mail já está em uso', code: 'CONFLICT' }
       ]);
     }
 
@@ -302,7 +302,7 @@ router.post('/me', verifyToken, async function(req, res) {
     if (error.code === '23514') {
       return sendError(res, 400, 'Dados inválidos. Verifique os campos e tente novamente.');
     }
-    return sendError(res, 500, 'Erro interno do servidor');
+    return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
   }
 });
 
@@ -318,28 +318,28 @@ router.post('/register', async function(req, res) {
     if (!login) {
       errors.push({
         field: 'login',
-        message: 'Login é obrigatório'
+        message: 'O login é obrigatório'
       });
     }
 
     if (!email) {
       errors.push({
         field: 'email',
-        message: 'Email é obrigatório'
+        message: 'O e-mail é obrigatório'
       });
     }
 
     if (!senha) {
       errors.push({
         field: 'senha',
-        message: 'Senha é obrigatória'
+        message: 'A senha é obrigatória'
       });
     }
 
     if (!dataNascimento) {
       errors.push({
         field: 'dataNascimento',
-        message: 'data de nascimento é obrigatória'
+        message: 'A data de nascimento é obrigatória'
       });
     }
 
@@ -353,10 +353,10 @@ router.post('/register', async function(req, res) {
     );
 
     if (loginExists.rows.length > 0) {
-      return sendError(res, 409, 'Login já existe', [
+      return sendError(res, 409, 'Este login já está em uso', [
         {
           field: 'login',
-          message: 'Login já existe'
+          message: 'Este login já está em uso'
         }
       ]);
     }
@@ -367,10 +367,10 @@ router.post('/register', async function(req, res) {
     );
 
     if (emailExists.rows.length > 0) {
-      return sendError(res, 409, 'Email já existe', [
+      return sendError(res, 409, 'Este e-mail já está em uso', [
         {
           field: 'email',
-          message: 'Email já existe'
+          message: 'Este e-mail já está em uso'
         }
       ]);
     }
@@ -400,7 +400,7 @@ router.post('/register', async function(req, res) {
     return sendError(
       res,
       500,
-      'Erro interno do servidor'
+      'Ocorreu um erro interno. Tente novamente mais tarde.'
     );
   }
 });
@@ -425,7 +425,7 @@ router.post('/login', async function(req, res) {
     bcrypt.compare(password, user.passwordhash, (err, isMatch) => {
       if (err) {
         console.error('Erro no bcrypt:', err);
-        return sendError(res, 500, 'Erro interno do servidor');
+        return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
       }
 
       if (!isMatch) {
@@ -449,7 +449,7 @@ router.post('/login', async function(req, res) {
 
   } catch (error) {
     console.error('Erro ao autenticar usuário:', error);
-    return sendError(res, 500, 'Erro interno do servidor');
+    return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
   }
 });
 
@@ -468,7 +468,7 @@ router.put('/me', verifyToken, async function (req, res) {
     if (!login) {
       errors.push({
         field: 'login',
-        message: 'Login é obrigatório',
+        message: 'O login é obrigatório',
         code: 'REQUIRED'
       });
     }
@@ -476,14 +476,7 @@ router.put('/me', verifyToken, async function (req, res) {
     if (!email) {
       errors.push({
         field: 'email',
-        message: 'Email é obrigatório',
-        code: 'REQUIRED'
-      });
-    }
-    if (!dataNascimento) {
-      errors.push({
-        field: 'dataNascimento',
-        message: 'data de nascimento é obrigatória',
+        message: 'O e-mail é obrigatório',
         code: 'REQUIRED'
       });
     }
@@ -516,10 +509,10 @@ router.put('/me', verifyToken, async function (req, res) {
     );
 
     if (loginExists.rows.length > 0) {
-      return sendError(res, 409, 'Login já está em uso', [
+      return sendError(res, 409, 'Este login já está em uso', [
         {
           field: 'login',
-          message: 'Login já está em uso',
+          message: 'Este login já está em uso',
           code: 'CONFLICT'
         }
       ]);
@@ -532,10 +525,10 @@ router.put('/me', verifyToken, async function (req, res) {
     );
 
     if (emailExists.rows.length > 0) {
-      return sendError(res, 409, 'Email já está em uso', [
+      return sendError(res, 409, 'Este e-mail já está em uso', [
         {
           field: 'email',
-          message: 'Email já está em uso',
+          message: 'Este e-mail já está em uso',
           code: 'CONFLICT'
         }
       ]);
@@ -552,11 +545,11 @@ router.put('/me', verifyToken, async function (req, res) {
          SET login = $1,
              email = $2,
              senha = $3,
-             dataNascimento = $4,
+             dataNascimento = COALESCE($4, dataNascimento),
              role = $5
          WHERE id = $6
          RETURNING id, login, email,dataNascimento, role`,
-        [login, email, senhaHash, dataNascimento, role, id]
+        [login, email, senhaHash, dataNascimento || null, role, id]
       );
     } else {
       // Atualiza sem alterar senha
@@ -564,11 +557,11 @@ router.put('/me', verifyToken, async function (req, res) {
         `UPDATE usuario
          SET login = $1,
              email = $2,
-             dataNascimento = $3,
+             dataNascimento = COALESCE($3, dataNascimento),
              role = $4
          WHERE id = $5
          RETURNING id, login, email, dataNascimento, role`,
-        [login, email,  dataNascimento, role, id]
+        [login, email, dataNascimento || null, role, id]
       );
     }
 
@@ -581,7 +574,7 @@ router.put('/me', verifyToken, async function (req, res) {
 
   } catch (error) {
     console.error('Erro ao atualizar usuário:', error);
-    return sendError(res, 500, 'Erro interno do servidor');
+    return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
   }
 });
 
@@ -600,7 +593,7 @@ router.put('/:id', verifyToken, isAdmin, async function (req, res) {
     if (!login) {
       errors.push({
         field: 'login',
-        message: 'Login é obrigatório',
+        message: 'O login é obrigatório',
         code: 'REQUIRED'
       });
     }
@@ -608,14 +601,7 @@ router.put('/:id', verifyToken, isAdmin, async function (req, res) {
     if (!email) {
       errors.push({
         field: 'email',
-        message: 'Email é obrigatório',
-        code: 'REQUIRED'
-      });
-    }
-    if (!dataNascimento) {
-      errors.push({
-        field: 'dataNascimento',
-        message: 'data de nascimento é obrigatória',
+        message: 'O e-mail é obrigatório',
         code: 'REQUIRED'
       });
     }
@@ -649,10 +635,10 @@ router.put('/:id', verifyToken, isAdmin, async function (req, res) {
     );
 
     if (loginExists.rows.length > 0) {
-      return sendError(res, 409, 'Login já está em uso', [
+      return sendError(res, 409, 'Este login já está em uso', [
         {
           field: 'login',
-          message: 'Login já está em uso',
+          message: 'Este login já está em uso',
           code: 'CONFLICT'
         }
       ]);
@@ -665,10 +651,10 @@ router.put('/:id', verifyToken, isAdmin, async function (req, res) {
     );
 
     if (emailExists.rows.length > 0) {
-      return sendError(res, 409, 'Email já está em uso', [
+      return sendError(res, 409, 'Este e-mail já está em uso', [
         {
           field: 'email',
-          message: 'Email já está em uso',
+          message: 'Este e-mail já está em uso',
           code: 'CONFLICT'
         }
       ]);
@@ -685,11 +671,11 @@ router.put('/:id', verifyToken, isAdmin, async function (req, res) {
          SET login = $1,
              email = $2,
              senha = $3,
-             dataNascimento = $4,
+             dataNascimento = COALESCE($4, dataNascimento),
              role = $5
          WHERE id = $6
          RETURNING id, login, email, dataNascimento, role`,
-        [login, email, senhaHash, dataNascimento, role, id]
+        [login, email, senhaHash, dataNascimento || null, role, id]
       );
     } else {
       // Atualiza sem alterar senha
@@ -697,11 +683,11 @@ router.put('/:id', verifyToken, isAdmin, async function (req, res) {
         `UPDATE usuario
          SET login = $1,
              email = $2,
-             dataNascimento = $3,
+             dataNascimento = COALESCE($3, dataNascimento),
              role = $4
          WHERE id = $5
          RETURNING id, login, email, dataNascimento, role`,
-        [login, email,dataNascimento, role, id]
+        [login, email, dataNascimento || null, role, id]
       );
     }
 
@@ -714,7 +700,7 @@ router.put('/:id', verifyToken, isAdmin, async function (req, res) {
 
   } catch (error) {
     console.error('Erro ao atualizar usuário:', error);
-    return sendError(res, 500, 'Erro interno do servidor');
+    return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
   }
 });
 
@@ -731,7 +717,7 @@ router.put('/:me', verifyToken, async function (req, res) {
     if (!login) {
       errors.push({
         field: 'login',
-        message: 'Login é obrigatório',
+        message: 'O login é obrigatório',
         code: 'REQUIRED'
       });
     }
@@ -739,18 +725,11 @@ router.put('/:me', verifyToken, async function (req, res) {
     if (!email) {
       errors.push({
         field: 'email',
-        message: 'Email é obrigatório',
+        message: 'O e-mail é obrigatório',
         code: 'REQUIRED'
       });
     }
 
-    if (!dataNascimento) {
-      errors.push({
-        field: 'dataNascimento',
-        message: 'data de nascimento é obrigatória',
-        code: 'REQUIRED'
-      });
-    }
     
     if (!role) {
       errors.push({
@@ -774,10 +753,10 @@ router.put('/:me', verifyToken, async function (req, res) {
     );
 
     if (loginExists.rows.length > 0) {
-      return sendError(res, 409, 'Login já está em uso', [
+      return sendError(res, 409, 'Este login já está em uso', [
         {
           field: 'login',
-          message: 'Login já está em uso',
+          message: 'Este login já está em uso',
           code: 'CONFLICT'
         }
       ]);
@@ -790,10 +769,10 @@ router.put('/:me', verifyToken, async function (req, res) {
     );
 
     if (emailExists.rows.length > 0) {
-      return sendError(res, 409, 'Email já está em uso', [
+      return sendError(res, 409, 'Este e-mail já está em uso', [
         {
           field: 'email',
-          message: 'Email já está em uso',
+          message: 'Este e-mail já está em uso',
           code: 'CONFLICT'
         }
       ]);
@@ -837,7 +816,7 @@ router.put('/:me', verifyToken, async function (req, res) {
 
   } catch (error) {
     console.error('Erro ao atualizar usuário:', error);
-    return sendError(res, 500, 'Erro interno do servidor');
+    return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
   }
 });
 
@@ -857,11 +836,11 @@ router.delete('/:id', verifyToken, isAdmin, async function(req, res) {
 
     await pool.query('DELETE FROM usuario WHERE id = $1', [id]);
 
-    return sendSuccess(res, 200, 'Usuário deletado com sucesso');
+    return sendSuccess(res, 200, 'Usuário removido com sucesso');
 
   } catch (error) {
-    console.error('Erro ao deletar usuário:', error);
-    return sendError(res, 500, 'Erro interno do servidor');
+    console.error('Erro ao remover usuário:', error);
+    return sendError(res, 500, 'Ocorreu um erro interno. Tente novamente mais tarde.');
   }
 });
 

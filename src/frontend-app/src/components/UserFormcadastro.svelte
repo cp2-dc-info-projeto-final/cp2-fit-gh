@@ -51,14 +51,14 @@
 
     // Validação de senha
     if (id === null && (!user.senha || user.senha.length < 6)) {
-      fieldErrors = [{ field: 'senha', message: 'Senha deve ter pelo menos 6 caracteres.' }];
-      error = 'Senha deve ter pelo menos 6 caracteres.';
+      fieldErrors = [{ field: 'senha', message: 'A senha deve ter pelo menos 6 caracteres.' }];
+      error = 'A senha deve ter pelo menos 6 caracteres.';
       return;
     }
     
     if (id !== null && user.senha && user.senha.length < 6) {
-      fieldErrors = [{ field: 'senha', message: 'Senha deve ter pelo menos 6 caracteres.' }];
-      error = 'Senha deve ter pelo menos 6 caracteres.';
+      fieldErrors = [{ field: 'senha', message: 'A senha deve ter pelo menos 6 caracteres.' }];
+      error = 'A senha deve ter pelo menos 6 caracteres.';
       return;
     }
 
@@ -150,7 +150,7 @@ if (idade < 18) {
     </div>
     <!-- Campo email -->
     <div>
-      <Label for="email">Email</Label>
+      <Label for="email">E-mail</Label>
       <Input id="email" type="email" bind:value={user.email} placeholder="Digite o e-mail" required class="mt-1" />
       {#if errorOf('email')}
         <div class="mt-1 text-sm text-red-500">{errorOf('email')}</div>

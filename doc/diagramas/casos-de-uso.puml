@@ -1,0 +1,36 @@
+@startuml
+left to right direction
+actor Visitante
+actor Aluno
+actor Professor
+actor Administrador
+
+rectangle CP2FIT {
+  usecase "Criar conta" as UC01
+  usecase "Entrar no sistema" as UC02
+  usecase "Encerrar sessão" as UC03
+  usecase "Consultar turmas ativas" as UC04
+  usecase "Inscrever-se em turma" as UC05
+  usecase "Cancelar inscrição" as UC06
+  usecase "Consultar suas turmas" as UC07
+  usecase "Visualizar alunos inscritos" as UC08
+  usecase "Gerenciar usuários" as UC09
+  usecase "Gerenciar atividades" as UC10
+  usecase "Gerenciar turmas" as UC11
+  usecase "Consultar alunos da turma" as UC12
+}
+Visitante --> UC01
+Visitante --> UC02
+Aluno --> UC03
+Aluno --> UC04
+Aluno --> UC05
+Aluno --> UC06
+Professor --> UC03
+Professor --> UC07
+Professor --> UC08
+Administrador --> UC03
+Administrador --> UC09
+Administrador --> UC10
+Administrador --> UC11
+Administrador --> UC12
+@enduml

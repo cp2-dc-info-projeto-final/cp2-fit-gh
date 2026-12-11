@@ -41,7 +41,11 @@ app.use(function(err, req, res, next) {
   const status = err.status || 500;
   return res.status(status).json({
     success: false,
-    message: err.message || 'Erro interno do servidor',
+    message: status >= 500
+      ? 'Ocorreu um erro interno. Tente novamente mais tarde.'
+      : status === 404
+        ? 'O recurso solicitado não foi encontrado.'
+        : 'Não foi possível concluir a solicitação.',
     errors: []
   });
 });

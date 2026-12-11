@@ -1,0 +1,23 @@
+flowchart LR
+  Visitante[Visitante]
+  Aluno[Aluno]
+  Professor[Professor]
+  Admin[Administrador]
+  Login((Criar conta / Entrar))
+  Turmas((Consultar turmas))
+  Inscrever((Inscrever-se))
+  Cancelar((Cancelar inscrição))
+  Minhas((Consultar suas turmas))
+  Alunos((Visualizar alunos))
+  Usuarios((Gerenciar usuários))
+  Atividades((Gerenciar atividades))
+  GerenciarTurmas((Gerenciar turmas))
+  Visitante --> Login
+  Aluno --> Turmas
+  Aluno --> Inscrever
+  Aluno --> Cancelar
+  Professor --> Minhas
+  Professor --> Alunos
+  Admin --> Usuarios
+  Admin --> Atividades
+  Admin --> GerenciarTurmas

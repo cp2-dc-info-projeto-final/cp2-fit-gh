@@ -14,7 +14,7 @@
 
   async function handleLogin() {
     if (!login || !password) {
-      error = 'Por favor, preencha todos os campos';
+      error = 'Preencha o login e a senha para continuar.';
       return;
     }
 
@@ -27,10 +27,10 @@
       if (result.success) {
         await goto('/');
       } else {
-        error = result.message || 'Credenciais inválidas';
+        error = result.message || 'Login ou senha incorretos. Verifique os dados e tente novamente.';
       }
     } catch (err) {
-      error = 'Erro interno do servidor';
+      error = 'Não foi possível realizar o login. Verifique sua conexão e tente novamente.';
       console.error('Erro no login:', err);
     } finally {
       loading = false;
@@ -41,10 +41,10 @@
 </script>
 
 <svelte:head>
-  <title>Login - Projeto Modelo 2025</title>
+  <title>Entrar | CP2FIT</title>
 </svelte:head>
 
-<div class="h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
+<div class="flex min-h-[calc(100vh-6rem)] flex-col items-center justify-center bg-slate-50 p-4">
   <div class="w-full max-w-sm">
     <h2 class="text-center text-3xl font-extrabold text-gray-900 mb-6">
       Login
@@ -89,7 +89,7 @@
           </Button>
 
 
-    <Button type="button"color="light"class="w-full" onclick={handleCadastro}> Criar Conta  </Button>
+    <Button type="button" color="light" class="w-full" onclick={handleCadastro}>Criar conta</Button>
 
       </form>
     </Card>

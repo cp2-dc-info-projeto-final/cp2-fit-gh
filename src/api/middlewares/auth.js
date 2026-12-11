@@ -13,7 +13,7 @@ const verifyToken = (req, res, next) => {
     // http status 401 = Unauthorized
     return res.status(401).json({
       success: false,
-      message: 'Token não fornecido',
+      message: 'Sua sessão não foi identificada. Entre novamente.',
       errors: []
     });
   }
@@ -31,7 +31,7 @@ const verifyToken = (req, res, next) => {
     // http status 401 = Unauthorized
     return res.status(401).json({
       success: false,
-      message: 'Token inválido',
+      message: 'Sua sessão é inválida ou expirou. Entre novamente.',
       errors: []
     });
   }
@@ -45,7 +45,7 @@ const isAdmin = (req, res, next) => {
     // http status 403 - Forbidden
     return res.status(403).json({
       success: false,
-      message: 'Acesso negado: requer privilégios de administrador',
+      message: 'Acesso permitido somente a administradores.',
       errors: []
     });
   }

@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor Aluno
+  participant Frontend
+  participant API
+  participant Banco
+  Aluno->>Frontend: Seleciona Inscrever-se
+  Frontend->>API: POST /turma/{id}/inscricao
+  API->>API: Valida token e perfil de aluno
+  API->>Banco: Consulta turma e atividade
+  Banco-->>API: Situação e quantidade de vagas
+  API->>Banco: Verifica inscrição existente
+  alt Turma ativa, sem duplicidade e com vaga
+    API->>Banco: Insere vínculo turma_usuario
+    Banco-->>API: Confirma gravação
+    API-->>Frontend: 201 Inscrição realizada
+    Frontend-->>Aluno: Exibe confirmação e atualiza turmas
+  else Regra de negócio não atendida
+    API-->>Frontend: Retorna erro específico
+    Frontend-->>Aluno: Exibe mensagem de erro
+  end

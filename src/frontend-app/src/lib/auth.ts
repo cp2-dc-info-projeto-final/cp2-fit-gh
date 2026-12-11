@@ -46,7 +46,7 @@ export async function login(credentials: LoginCredentials): Promise<LoginRespons
     if (body.success) {
       return {
         success: false,
-        message: 'Token não retornado na autenticação',
+        message: 'Não foi possível concluir o login. Tente novamente.',
         errors: []
       };
     }
@@ -57,7 +57,7 @@ export async function login(credentials: LoginCredentials): Promise<LoginRespons
     
     // Tratamento específico para diferentes tipos de erro
     if (error.code === 'NETWORK_ERROR' || !error.response) {
-      return { success: false, message: 'Erro de conexão com o servidor', errors: [] };
+      return { success: false, message: 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.', errors: [] };
     }
     
     const body = (error as any)?.response?.data as LoginResponse | undefined;
@@ -65,7 +65,7 @@ export async function login(credentials: LoginCredentials): Promise<LoginRespons
       return body;
     }
     
-    return { success: false, message: 'Erro ao tentar autenticar', errors: [] };
+    return { success: false, message: 'Não foi possível realizar o login. Verifique seus dados e tente novamente.', errors: [] };
   }
 }
 

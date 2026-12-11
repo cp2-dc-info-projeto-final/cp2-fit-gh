@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor Visitante
+  participant Frontend
+  participant API
+  participant Banco
+  Visitante->>Frontend: Informa login e senha
+  Frontend->>Frontend: Valida campos obrigatórios
+  Frontend->>API: POST /users/login
+  API->>Banco: Busca usuário e valida senha
+  Banco-->>API: Resultado da consulta
+  alt Credenciais válidas
+    API-->>Frontend: Resposta de sucesso e token
+    Frontend->>Frontend: Armazena token
+    Frontend-->>Visitante: Redireciona para página inicial
+  else Credenciais inválidas
+    API-->>Frontend: Erro de autenticação
+    Frontend-->>Visitante: Exibe mensagem de erro
+  end
